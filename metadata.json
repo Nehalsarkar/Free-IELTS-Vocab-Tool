@@ -1,0 +1,6 @@
+{
+  "name": "Lexicon OS",
+  "description": "Futuristic IELTS & Academic English vocabulary studio with flashcards, US/UK pronunciation, spelling lab, custom word pack imports, and mastery tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

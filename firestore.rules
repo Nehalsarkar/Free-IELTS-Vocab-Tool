@@ -1,0 +1,119 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidVocabItem(data, userId) {
+      return data.userId == userId &&
+        data.word is string && data.word.size() >= 1 && data.word.size() <= 80 &&
+        data.pos is string && data.pos.size() >= 1 && data.pos.size() <= 16 &&
+        data.ipa is string && data.ipa.size() <= 120 &&
+        data.definition is string && data.definition.size() >= 1 && data.definition.size() <= 500 &&
+        data.example is string && data.example.size() <= 600 &&
+        data.collocations is string && data.collocations.size() <= 300 &&
+        data.categoryIndex is int && data.categoryIndex >= 1 && data.categoryIndex <= 1000 &&
+        data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 100 &&
+        data.finished is bool &&
+        data.custom is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.userId == userId &&
+        data.glassThemeMode is string && data.glassThemeMode in ['aurora', 'crystal', 'obsidian'] &&
+        data.accentCode is string && data.accentCode in ['US', 'UK'] &&
+        data.speechSpeed is number && data.speechSpeed >= 0.5 && data.speechSpeed <= 2.0 &&
+        data.spellStreak is int && data.spellStreak >= 0 && data.spellStreak <= 1000000 &&
+        data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 1000000 &&
+        data.seeded is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/vocab/{wordId} {
+      allow get: if isOwner(userId) && isValidId(wordId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(wordId) &&
+        incoming().keys().hasAll([
+          'userId', 'word', 'pos', 'ipa', 'definition', 'example',
+          'collocations', 'categoryIndex', 'categoryName', 'finished',
+          'custom', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'word', 'pos', 'ipa', 'definition', 'example',
+          'collocations', 'categoryIndex', 'categoryName', 'finished',
+          'custom', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidVocabItem(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(wordId) &&
+        isValidVocabItem(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'word', 'pos', 'ipa', 'definition', 'example',
+          'collocations', 'categoryIndex', 'categoryName',
+          'finished', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(wordId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(settingId) &&
+        incoming().keys().hasAll([
+          'userId', 'glassThemeMode', 'accentCode', 'speechSpeed',
+          'spellStreak', 'bestStreak', 'seeded', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'glassThemeMode', 'accentCode', 'speechSpeed',
+          'spellStreak', 'bestStreak', 'seeded', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(settingId) &&
+        isValidUserSettings(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'glassThemeMode', 'accentCode', 'speechSpeed',
+          'spellStreak', 'bestStreak', 'seeded', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+  }
+}

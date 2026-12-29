@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Lexicon OS</string>
+    <string name="studio_title">LEXICON OS</string>
+    <string name="owner_badge">OWNER: Nehal2003</string>
+    <string name="studio_subtitle">IELTS &amp; Academic Studio • Audio • Spelling • Mastery</string>
+    <string name="accent_us">US</string>
+    <string name="accent_uk">UK</string>
+    <string name="action_import">Import</string>
+    <string name="action_export">Export Pack</string>
+    <string name="action_reset_progress">Reset Progress</string>
+    <string name="nav_vocabulary">Vocabulary</string>
+    <string name="nav_flashcards">Flashcards</string>
+    <string name="nav_spelling">Spelling</string>
+    <string name="nav_categories">Categories</string>
+    <string name="hud_done">DONE</string>
+    <string name="hud_mastery_label">MASTERY PROGRESS</string>
+    <string name="hud_remaining">REMAINING</string>
+    <string name="hud_categories">CATEGORIES</string>
+    <string name="hud_streak">SPELL STREAK</string>
+    <string name="search_placeholder">Search word, definition, or sentence...</string>
+    <string name="empty_vocab_title">No matching words found</string>
+    <string name="empty_vocab_tip">Try adjusting your filters or tap Import to paste new IELTS vocabulary packs.</string>
+    <string name="cd_pronounce_word">Pronounce word</string>
+    <string name="cd_pronounce_sentence">Pronounce example sentence</string>
+    <string name="cd_toggle_finish">Toggle finish mark</string>
+    <string name="cd_delete_word">Delete custom word</string>
+    <string name="cd_flip_card">Flip flashcard</string>
+    <string name="cd_lexicon_logo">Lexicon OS emblem</string>
+</resources>

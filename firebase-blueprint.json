@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "VocabItem": {
+      "title": "Vocabulary Term",
+      "description": "An IELTS / Academic English vocabulary entry owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching the parent userId wildcard."
+        },
+        "word": {
+          "type": "string",
+          "description": "Target English word or phrase (1..80 chars)."
+        },
+        "pos": {
+          "type": "string",
+          "description": "Part of speech code such as v., n., adj., adv. (1..16 chars)."
+        },
+        "ipa": {
+          "type": "string",
+          "description": "Optional IPA pronunciation transcription (0..120 chars)."
+        },
+        "definition": {
+          "type": "string",
+          "description": "Academic definition of the term (1..500 chars)."
+        },
+        "example": {
+          "type": "string",
+          "description": "IELTS example sentence using the word (0..600 chars)."
+        },
+        "collocations": {
+          "type": "string",
+          "description": "Common collocations or synonyms string (0..300 chars)."
+        },
+        "categoryIndex": {
+          "type": "integer",
+          "description": "Numeric category ordering index (1..1000)."
+        },
+        "categoryName": {
+          "type": "string",
+          "description": "Display name of the vocabulary category (1..100 chars)."
+        },
+        "finished": {
+          "type": "boolean",
+          "description": "Whether the user has marked this term as finished/mastered."
+        },
+        "custom": {
+          "type": "boolean",
+          "description": "Whether this term was imported or added manually by the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "word",
+        "pos",
+        "ipa",
+        "definition",
+        "example",
+        "collocations",
+        "categoryIndex",
+        "categoryName",
+        "finished",
+        "custom",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "User Studio Settings",
+      "description": "Synced studio preferences, audio configuration, spelling streaks, and seed state for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching the parent userId wildcard."
+        },
+        "glassThemeMode": {
+          "type": "string",
+          "enum": ["aurora", "crystal", "obsidian"],
+          "description": "Selected glassmorphism theme key."
+        },
+        "accentCode": {
+          "type": "string",
+          "enum": ["US", "UK"],
+          "description": "Selected pronunciation accent locale code."
+        },
+        "speechSpeed": {
+          "type": "number",
+          "description": "Text-to-speech playback rate between 0.5 and 2.0."
+        },
+        "spellStreak": {
+          "type": "integer",
+          "description": "Current consecutive spelling streak count."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Highest achieved spelling streak count."
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "Whether the curated IELTS seed pack has been initialized for this user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "glassThemeMode",
+        "accentCode",
+        "speechSpeed",
+        "spellStreak",
+        "bestStreak",
+        "seeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/vocab/{wordId}": {
+      "schema": { "$ref": "#/entities/VocabItem" },
+      "description": "Per-user vocabulary items with mastery finish flags and custom imported packs."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Per-user synced studio preferences, accent, speed, spelling streaks, and seed marker."
+    }
+  }
+}
