@@ -13,6 +13,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check required project files
+        run: |
+          MISSING=0
+          for f in gradlew gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties app/google-services.json app/src/main/res/values/firebase_applet_config.xml; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing required file in repo: $f"
+              echo "- Missing required file: \`$f\`" >> "$GITHUB_STEP_SUMMARY"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -eq 1 ]; then
+            exit 1
+          fi
+          echo "All required files present."
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -48,7 +63,11 @@ jobs:
 
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || \
-            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-37" "build-tools;36.0.0"
+            "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-37" "build-tools;36.0.0" || true
+          echo "Installed platforms:"
+          ls -la "$SDK_ROOT/platforms" || true
+          echo "Installed build-tools:"
+          ls -la "$SDK_ROOT/build-tools" || true
 
       - name: Prepare debug keystore
         run: |
@@ -69,7 +88,31 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace
+        run: |
+          set +e
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
+            --stacktrace 2>&1 | tee /tmp/gradle-build.log
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$STATUS" -ne 0 ]; then
+            SUMMARY=$(grep -E '^(e: |FAILURE:|> |Caused by:|Execution failed for task)' /tmp/gradle-build.log | head -n 40 || true)
+            if [ -z "$SUMMARY" ]; then
+              SUMMARY=$(tail -n 40 /tmp/gradle-build.log)
+            fi
+            {
+              echo "### Build Debug APK failed (exit $STATUS)"
+              echo '```'
+              echo "$SUMMARY"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            FIRST_LINE=$(echo "$SUMMARY" | tr '\n' ' ' | cut -c1-400)
+            echo "::error title=Gradle Build Error::$FIRST_LINE"
+            exit "$STATUS"
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
