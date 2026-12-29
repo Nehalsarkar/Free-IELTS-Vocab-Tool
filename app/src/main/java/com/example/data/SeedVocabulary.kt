@@ -5,11 +5,10 @@ package com.example.data
  * Categories 1–5 complete (8 terms each = 40 terms) + Category 6 (7 terms) = 47 terms.
  */
 object SeedVocabulary {
-  fun initialWords(userId: String = ""): List<VocabWord> =
+  fun initialWords(): List<VocabWord> =
     listOf(
       // Category 1: Cause, Effect & Impact (8)
       VocabWord(
-        userId = userId,
         word = "exacerbate",
         pos = "v.",
         ipa = "/ɪɡˈzæs.ə.beɪt/",
@@ -20,7 +19,6 @@ object SeedVocabulary {
         categoryName = "Cause, Effect & Impact",
       ),
       VocabWord(
-        userId = userId,
         word = "mitigate",
         pos = "v.",
         ipa = "/ˈmɪt.ɪ.ɡeɪt/",
@@ -31,7 +29,6 @@ object SeedVocabulary {
         categoryName = "Cause, Effect & Impact",
       ),
       VocabWord(
-        userId = userId,
         word = "catalyst",
         pos = "n.",
         ipa = "/ˈkæt.ə.lɪst/",
@@ -42,7 +39,6 @@ object SeedVocabulary {
         categoryName = "Cause, Effect & Impact",
       ),
       VocabWord(
-        userId = userId,
         word = "repercussion",
         pos = "n.",
         ipa = "/ˌriː.pəˈkʌʃ.ən/",
@@ -53,7 +49,6 @@ object SeedVocabulary {
         categoryName = "Cause, Effect & Impact",
       ),
       VocabWord(
-        userId = userId,
         word = "precipitate",
         pos = "v.",
         ipa = "/prɪˈsɪp.ɪ.teɪt/",
@@ -64,7 +59,6 @@ object SeedVocabulary {
         categoryName = "Cause, Effect & Impact",
       ),
       VocabWord(
-        userId = userId,
         word = "ramification",
         pos = "n.",
         ipa = "/ˌræm.ɪ.fɪˈkeɪ.ʃən/",
@@ -75,7 +69,6 @@ object SeedVocabulary {
         categoryName = "Cause, Effect & Impact",
       ),
       VocabWord(
-        userId = userId,
         word = "conducive",
         pos = "adj.",
         ipa = "/kənˈdjuː.sɪv/",
@@ -86,7 +79,6 @@ object SeedVocabulary {
         categoryName = "Cause, Effect & Impact",
       ),
       VocabWord(
-        userId = userId,
         word = "detrimental",
         pos = "adj.",
         ipa = "/ˌdet.rɪˈmen.təl/",
@@ -99,7 +91,6 @@ object SeedVocabulary {
 
       // Category 2: Change, Growth & Trends (8)
       VocabWord(
-        userId = userId,
         word = "exponential",
         pos = "adj.",
         ipa = "/ˌek.spəˈnen.ʃəl/",
@@ -110,7 +101,6 @@ object SeedVocabulary {
         categoryName = "Change, Growth & Trends",
       ),
       VocabWord(
-        userId = userId,
         word = "fluctuate",
         pos = "v.",
         ipa = "/ˈflʌk.tʃu.eɪt/",
@@ -121,7 +111,6 @@ object SeedVocabulary {
         categoryName = "Change, Growth & Trends",
       ),
       VocabWord(
-        userId = userId,
         word = "plateau",
         pos = "v.",
         ipa = "/ˈplæt.əʊ/",
@@ -132,7 +121,6 @@ object SeedVocabulary {
         categoryName = "Change, Growth & Trends",
       ),
       VocabWord(
-        userId = userId,
         word = "proliferate",
         pos = "v.",
         ipa = "/prəˈlɪf.ər.eɪt/",
@@ -143,7 +131,6 @@ object SeedVocabulary {
         categoryName = "Change, Growth & Trends",
       ),
       VocabWord(
-        userId = userId,
         word = "stagnate",
         pos = "v.",
         ipa = "/stæɡˈneɪt/",
@@ -154,7 +141,6 @@ object SeedVocabulary {
         categoryName = "Change, Growth & Trends",
       ),
       VocabWord(
-        userId = userId,
         word = "dwindle",
         pos = "v.",
         ipa = "/ˈdwɪn.dəl/",
@@ -165,7 +151,6 @@ object SeedVocabulary {
         categoryName = "Change, Growth & Trends",
       ),
       VocabWord(
-        userId = userId,
         word = "surge",
         pos = "n.",
         ipa = "/sɜːdʒ/",
@@ -176,7 +161,6 @@ object SeedVocabulary {
         categoryName = "Change, Growth & Trends",
       ),
       VocabWord(
-        userId = userId,
         word = "trajectory",
         pos = "n.",
         ipa = "/trəˈdʒek.tər.i/",
@@ -189,7 +173,6 @@ object SeedVocabulary {
 
       // Category 3: Evaluation & Argumentation (8)
       VocabWord(
-        userId = userId,
         word = "substantiate",
         pos = "v.",
         ipa = "/səbˈstæn.ʃi.eɪt/",
@@ -200,7 +183,6 @@ object SeedVocabulary {
         categoryName = "Evaluation & Argumentation",
       ),
       VocabWord(
-        userId = userId,
         word = "nuanced",
         pos = "adj.",
         ipa = "/ˈnjuː.ɑːnst/",
@@ -211,7 +193,6 @@ object SeedVocabulary {
         categoryName = "Evaluation & Argumentation",
       ),
       VocabWord(
-        userId = userId,
         word = "compelling",
         pos = "adj.",
         ipa = "/kəmˈpel.ɪŋ/",
@@ -222,7 +203,6 @@ object SeedVocabulary {
         categoryName = "Evaluation & Argumentation",
       ),
       VocabWord(
-        userId = userId,
         word = "ambiguous",
         pos = "adj.",
         ipa = "/æmˈbɪɡ.ju.əs/",
@@ -233,7 +213,6 @@ object SeedVocabulary {
         categoryName = "Evaluation & Argumentation",
       ),
       VocabWord(
-        userId = userId,
         word = "corroborate",
         pos = "v.",
         ipa = "/kəˈrɒb.ə.reɪt/",
@@ -244,7 +223,6 @@ object SeedVocabulary {
         categoryName = "Evaluation & Argumentation",
       ),
       VocabWord(
-        userId = userId,
         word = "pragmatic",
         pos = "adj.",
         ipa = "/præɡˈmæt.ɪk/",
@@ -255,7 +233,6 @@ object SeedVocabulary {
         categoryName = "Evaluation & Argumentation",
       ),
       VocabWord(
-        userId = userId,
         word = "contentious",
         pos = "adj.",
         ipa = "/kənˈten.ʃəs/",
@@ -266,7 +243,6 @@ object SeedVocabulary {
         categoryName = "Evaluation & Argumentation",
       ),
       VocabWord(
-        userId = userId,
         word = "undermine",
         pos = "v.",
         ipa = "/ˌʌn.dəˈmaɪn/",
@@ -279,7 +255,6 @@ object SeedVocabulary {
 
       // Category 4: Society, Policy & Governance (8)
       VocabWord(
-        userId = userId,
         word = "disparity",
         pos = "n.",
         ipa = "/dɪˈspær.ə.ti/",
@@ -290,7 +265,6 @@ object SeedVocabulary {
         categoryName = "Society, Policy & Governance",
       ),
       VocabWord(
-        userId = userId,
         word = "cohesion",
         pos = "n.",
         ipa = "/kəʊˈhiː.ʒən/",
@@ -301,7 +275,6 @@ object SeedVocabulary {
         categoryName = "Society, Policy & Governance",
       ),
       VocabWord(
-        userId = userId,
         word = "incentivize",
         pos = "v.",
         ipa = "/ɪnˈsen.tɪ.vaɪz/",
@@ -312,7 +285,6 @@ object SeedVocabulary {
         categoryName = "Society, Policy & Governance",
       ),
       VocabWord(
-        userId = userId,
         word = "demographic",
         pos = "adj.",
         ipa = "/ˌdem.əˈɡræf.ɪk/",
@@ -323,7 +295,6 @@ object SeedVocabulary {
         categoryName = "Society, Policy & Governance",
       ),
       VocabWord(
-        userId = userId,
         word = "accountability",
         pos = "n.",
         ipa = "/əˌkaʊn.təˈbɪl.ə.ti/",
@@ -334,7 +305,6 @@ object SeedVocabulary {
         categoryName = "Society, Policy & Governance",
       ),
       VocabWord(
-        userId = userId,
         word = "equity",
         pos = "n.",
         ipa = "/ˈek.wɪ.ti/",
@@ -345,7 +315,6 @@ object SeedVocabulary {
         categoryName = "Society, Policy & Governance",
       ),
       VocabWord(
-        userId = userId,
         word = "alleviate",
         pos = "v.",
         ipa = "/əˈliː.vi.eɪt/",
@@ -356,7 +325,6 @@ object SeedVocabulary {
         categoryName = "Society, Policy & Governance",
       ),
       VocabWord(
-        userId = userId,
         word = "legislation",
         pos = "n.",
         ipa = "/ˌledʒ.ɪˈsleɪ.ʃən/",
@@ -369,7 +337,6 @@ object SeedVocabulary {
 
       // Category 5: Environment & Sustainability (8)
       VocabWord(
-        userId = userId,
         word = "biodiversity",
         pos = "n.",
         ipa = "/ˌbaɪ.əʊ.daɪˈvɜː.sə.ti/",
@@ -380,7 +347,6 @@ object SeedVocabulary {
         categoryName = "Environment & Sustainability",
       ),
       VocabWord(
-        userId = userId,
         word = "deplete",
         pos = "v.",
         ipa = "/dɪˈpliːt/",
@@ -391,7 +357,6 @@ object SeedVocabulary {
         categoryName = "Environment & Sustainability",
       ),
       VocabWord(
-        userId = userId,
         word = "resilient",
         pos = "adj.",
         ipa = "/rɪˈzɪl.jənt/",
@@ -402,7 +367,6 @@ object SeedVocabulary {
         categoryName = "Environment & Sustainability",
       ),
       VocabWord(
-        userId = userId,
         word = "carbon-neutral",
         pos = "adj.",
         ipa = "/ˌkɑː.bənˈnjuː.trəl/",
@@ -413,7 +377,6 @@ object SeedVocabulary {
         categoryName = "Environment & Sustainability",
       ),
       VocabWord(
-        userId = userId,
         word = "conservation",
         pos = "n.",
         ipa = "/ˌkɒn.səˈveɪ.ʃən/",
@@ -424,7 +387,6 @@ object SeedVocabulary {
         categoryName = "Environment & Sustainability",
       ),
       VocabWord(
-        userId = userId,
         word = "irreversible",
         pos = "adj.",
         ipa = "/ˌɪr.ɪˈvɜː.sə.bəl/",
@@ -435,7 +397,6 @@ object SeedVocabulary {
         categoryName = "Environment & Sustainability",
       ),
       VocabWord(
-        userId = userId,
         word = "renewable",
         pos = "adj.",
         ipa = "/rɪˈnjuː.ə.bəl/",
@@ -446,7 +407,6 @@ object SeedVocabulary {
         categoryName = "Environment & Sustainability",
       ),
       VocabWord(
-        userId = userId,
         word = "degradation",
         pos = "n.",
         ipa = "/ˌdeɡ.rəˈdeɪ.ʃən/",
@@ -459,7 +419,6 @@ object SeedVocabulary {
 
       // Category 6: Science, Tech & Innovation (items 1–7)
       VocabWord(
-        userId = userId,
         word = "ubiquitous",
         pos = "adj.",
         ipa = "/juːˈbɪk.wɪ.təs/",
@@ -470,7 +429,6 @@ object SeedVocabulary {
         categoryName = "Science, Tech & Innovation",
       ),
       VocabWord(
-        userId = userId,
         word = "paradigm",
         pos = "n.",
         ipa = "/ˈpær.ə.daɪm/",
@@ -481,7 +439,6 @@ object SeedVocabulary {
         categoryName = "Science, Tech & Innovation",
       ),
       VocabWord(
-        userId = userId,
         word = "obsolete",
         pos = "adj.",
         ipa = "/ˈɒb.səl.iːt/",
@@ -492,7 +449,6 @@ object SeedVocabulary {
         categoryName = "Science, Tech & Innovation",
       ),
       VocabWord(
-        userId = userId,
         word = "breakthrough",
         pos = "n.",
         ipa = "/ˈbreɪk.θruː/",
@@ -503,7 +459,6 @@ object SeedVocabulary {
         categoryName = "Science, Tech & Innovation",
       ),
       VocabWord(
-        userId = userId,
         word = "automation",
         pos = "n.",
         ipa = "/ˌɔː.təˈmeɪ.ʃən/",
@@ -514,7 +469,6 @@ object SeedVocabulary {
         categoryName = "Science, Tech & Innovation",
       ),
       VocabWord(
-        userId = userId,
         word = "interoperability",
         pos = "n.",
         ipa = "/ˌɪn.tərˌɒp.ər.əˈbɪl.ə.ti/",
@@ -525,7 +479,6 @@ object SeedVocabulary {
         categoryName = "Science, Tech & Innovation",
       ),
       VocabWord(
-        userId = userId,
         word = "feasible",
         pos = "adj.",
         ipa = "/ˈfiː.zə.bəl/",

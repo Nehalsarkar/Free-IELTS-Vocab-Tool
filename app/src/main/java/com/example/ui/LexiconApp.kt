@@ -40,8 +40,7 @@ import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Schedule
@@ -51,7 +50,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -69,10 +67,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.credentials.CredentialManager
-import com.example.auth.signOut
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -134,14 +129,10 @@ private val Destinations = listOf(
 @Composable
 fun LexiconApp(
   viewModel: LexiconViewModel,
-  userEmail: String? = null,
-  onSignedOut: () -> Unit = {},
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
   val context = LocalContext.current
-  val scope = rememberCoroutineScope()
-  val credentialManager = remember(context) { CredentialManager.create(context) }
 
   LaunchedEffect(state.toastMessage) {
     val msg = state.toastMessage ?: return@LaunchedEffect
@@ -192,18 +183,10 @@ fun LexiconApp(
               val sharedHeader: @Composable () -> Unit = {
                 StudioHeaderAndHud(
                   state = state,
-                  userEmail = userEmail,
                   onAccentChange = viewModel::setAccent,
                   onCycleSpeed = viewModel::cycleSpeed,
                   onThemeChange = viewModel::setGlassTheme,
                   onOpenImport = viewModel::openImportSheet,
-                  onSignOut = {
-                    signOut(
-                      credentialManager = credentialManager,
-                      scope = scope,
-                      onSignOutComplete = onSignedOut,
-                    )
-                  },
                 )
               }
 
@@ -324,12 +307,10 @@ fun LexiconApp(
 @Composable
 private fun StudioHeaderAndHud(
   state: LexiconUiState,
-  userEmail: String?,
   onAccentChange: (String) -> Unit,
   onCycleSpeed: () -> Unit,
   onThemeChange: (GlassThemeMode) -> Unit,
   onOpenImport: () -> Unit,
-  onSignOut: () -> Unit,
 ) {
   var showThemeMenu by remember { mutableStateOf(false) }
 
@@ -413,22 +394,11 @@ private fun StudioHeaderAndHud(
               }
             }
             Text(
-              text = userEmail?.let { "Cloud synced • $it" } ?: stringResource(R.string.studio_subtitle),
+              text = stringResource(R.string.studio_subtitle),
               style = MaterialTheme.typography.bodySmall,
               color = TextMuted,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
-            )
-          }
-
-          IconButton(
-            onClick = onSignOut,
-            modifier = Modifier.testTag("sign_out_button"),
-          ) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Rounded.Logout,
-              contentDescription = "Sign out",
-              tint = TextMuted,
             )
           }
         }
@@ -601,7 +571,7 @@ private fun StudioHeaderAndHud(
               )
             }
             Text(
-              text = "Tap the check mark on any word to sync mastery across devices.",
+              text = "Tap the check mark on any word to save mastery locally on this device.",
               style = MaterialTheme.typography.bodySmall,
               color = TextSecondary,
               maxLines = 2,
@@ -634,9 +604,9 @@ private fun StudioHeaderAndHud(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
           ) {
-            Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = EmeraldGlow, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.OfflinePin, contentDescription = null, tint = EmeraldGlow, modifier = Modifier.size(14.dp))
             Text(
-              text = "Firestore cloud sync active",
+              text = "Offline mode • Saved locally on device",
               style = MaterialTheme.typography.labelSmall,
               color = EmeraldSoft.copy(alpha = 0.85f),
             )

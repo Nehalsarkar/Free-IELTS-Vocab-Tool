@@ -16,7 +16,7 @@ jobs:
       - name: Check required project files
         run: |
           MISSING=0
-          for f in gradlew gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties app/google-services.json app/src/main/res/values/firebase_applet_config.xml; do
+          for f in gradlew gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties; do
             if [ ! -f "$f" ]; then
               echo "::error::Missing required file in repo: $f"
               echo "- Missing required file: \`$f\`" >> "$GITHUB_STEP_SUMMARY"

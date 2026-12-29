@@ -4,11 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.audio.SpeechController
-import com.example.data.FirestoreVocabRepository
 import com.example.data.ImportParser
+import com.example.data.LocalVocabRepository
 import com.example.data.VocabWord
 import com.example.ui.theme.GlassThemeMode
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class LexiconViewModel(
-  private val repository: FirestoreVocabRepository,
+  private val repository: LocalVocabRepository,
   private val speechController: SpeechController,
 ) : ViewModel() {
 
@@ -30,10 +29,13 @@ class LexiconViewModel(
 
   init {
     viewModelScope.launch {
-      repository.ensureSeeded()
-        .onFailure { error ->
-          _uiState.update { it.copy(errorMessage = error.localizedMessage ?: "Failed to initialize cloud studio") }
-        }
+      try {
+        repository.ensureSeeded()
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        _uiState.update { it.copy(errorMessage = e.localizedMessage ?: "Failed to initialize local vocabulary") }
+      }
     }
 
     viewModelScope.launch {
@@ -45,15 +47,11 @@ class LexiconViewModel(
         Triple(words, settings, speaking)
       }
         .catch { error ->
-          val firestoreError = generateSequence(error) { it.cause }
-            .filterIsInstance<FirebaseFirestoreException>()
-            .firstOrNull()
-          if (firestoreError == null && error is CancellationException) throw error
-          val rootError = firestoreError ?: error
+          if (error is CancellationException) throw error
           _uiState.update {
             it.copy(
               isLoading = false,
-              errorMessage = rootError.localizedMessage ?: "Cloud sync unavailable",
+              errorMessage = error.localizedMessage ?: "Local storage unavailable",
             )
           }
         }
@@ -86,11 +84,11 @@ class LexiconViewModel(
               allWords = words,
               filteredWords = filtered,
               categories = categories,
-              glassThemeMode = GlassThemeMode.fromKey(settings?.glassThemeMode),
-              accentCode = settings?.accentCode ?: current.accentCode,
-              speechSpeed = (settings?.speechSpeed?.toFloat()) ?: current.speechSpeed,
-              spellStreak = (settings?.spellStreak?.toInt()) ?: current.spellStreak,
-              bestStreak = (settings?.bestStreak?.toInt()) ?: current.bestStreak,
+              glassThemeMode = GlassThemeMode.fromKey(settings.glassThemeMode),
+              accentCode = settings.accentCode,
+              speechSpeed = settings.speechSpeed,
+              spellStreak = settings.spellStreak,
+              bestStreak = settings.bestStreak,
               speakingKey = speaking,
               flashcardDeck = updatedDeck,
               flashcardIndex = if (updatedDeck.isEmpty()) 0 else current.flashcardIndex.coerceIn(0, updatedDeck.lastIndex),
@@ -221,42 +219,36 @@ class LexiconViewModel(
     val next = !word.finished
     viewModelScope.launch {
       repository.setFinished(word.id, next)
-        .onSuccess {
-          showToast(if (next) "Marked \"${word.word}\" finished" else "Returned \"${word.word}\" to pending")
-        }
-        .onFailure {
-          showToast("Couldn't sync update — please retry")
-        }
+      showToast(if (next) "Marked \"${word.word}\" finished" else "Returned \"${word.word}\" to pending")
     }
   }
 
   fun deleteWord(word: VocabWord) {
     viewModelScope.launch {
       repository.deleteWord(word.id)
-        .onSuccess { showToast("Removed \"${word.word}\"") }
-        .onFailure { showToast("Couldn't remove word — please retry") }
+      showToast("Removed \"${word.word}\"")
     }
   }
 
   fun setAccent(code: String) {
     val safeCode = if (code == "UK") "UK" else "US"
     viewModelScope.launch {
-      repository.updateSettingsFields(mapOf("accentCode" to safeCode))
+      repository.setAccentCode(safeCode)
     }
   }
 
   fun cycleSpeed() {
     val current = _uiState.value.speechSpeed
     val nextIdx = (speedSteps.indexOfFirst { it == current }.takeIf { it >= 0 } ?: 1) + 1
-    val nextSpeed = speedSteps[nextIdx % speedSteps.size].toDouble()
+    val nextSpeed = speedSteps[nextIdx % speedSteps.size]
     viewModelScope.launch {
-      repository.updateSettingsFields(mapOf("speechSpeed" to nextSpeed))
+      repository.setSpeechSpeed(nextSpeed)
     }
   }
 
   fun setGlassTheme(mode: GlassThemeMode) {
     viewModelScope.launch {
-      repository.updateSettingsFields(mapOf("glassThemeMode" to mode.key))
+      repository.setGlassThemeMode(mode.key)
     }
   }
 
@@ -412,19 +404,17 @@ class LexiconViewModel(
     val isCorrect = attempt.equals(targetWord.word, ignoreCase = true)
     viewModelScope.launch {
       if (isCorrect) {
-        val newStreak = (current.spellStreak + 1).toLong()
-        val newBest = maxOf(current.bestStreak.toLong(), newStreak)
+        val newStreak = current.spellStreak + 1
+        val newBest = maxOf(current.bestStreak, newStreak)
         _uiState.update {
           it.copy(
             spellingFeedback = SpellingFeedback.CORRECT,
             spellingLastAttempt = attempt,
-            spellStreak = newStreak.toInt(),
-            bestStreak = newBest.toInt(),
+            spellStreak = newStreak,
+            bestStreak = newBest,
           )
         }
-        repository.updateSettingsFields(
-          mapOf("spellStreak" to newStreak, "bestStreak" to newBest)
-        )
+        repository.updateStreaks(spellStreak = newStreak, bestStreak = newBest)
       } else {
         _uiState.update {
           it.copy(
@@ -433,7 +423,7 @@ class LexiconViewModel(
             spellStreak = 0,
           )
         }
-        repository.updateSettingsFields(mapOf("spellStreak" to 0L))
+        repository.updateStreaks(spellStreak = 0)
       }
     }
   }
@@ -500,13 +490,8 @@ class LexiconViewModel(
     }
     viewModelScope.launch {
       repository.addWords(parsed)
-        .onSuccess {
-          _uiState.update { it.copy(showImportSheet = false) }
-          showToast("Synced ${parsed.size} imported term${if (parsed.size == 1) "" else "s"} to cloud")
-        }
-        .onFailure {
-          showToast("Import sync failed — please retry")
-        }
+      _uiState.update { it.copy(showImportSheet = false) }
+      showToast("Saved ${parsed.size} imported term${if (parsed.size == 1) "" else "s"} locally")
     }
   }
 
@@ -542,13 +527,8 @@ class LexiconViewModel(
     )
     viewModelScope.launch {
       repository.addWord(item)
-        .onSuccess {
-          _uiState.update { it.copy(showImportSheet = false) }
-          showToast("Added \"$cleanWord\" to $finalCatName")
-        }
-        .onFailure {
-          showToast("Couldn't save word — please retry")
-        }
+      _uiState.update { it.copy(showImportSheet = false) }
+      showToast("Added \"$cleanWord\" to $finalCatName")
     }
   }
 
@@ -576,17 +556,10 @@ class LexiconViewModel(
   }
 
   fun confirmResetProgress() {
-    val currentWords = _uiState.value.allWords
     viewModelScope.launch {
-      repository.resetAllProgress(currentWords)
-        .onSuccess {
-          _uiState.update { it.copy(showResetDialog = false) }
-          showToast("Mastery progress and current streak reset")
-        }
-        .onFailure {
-          _uiState.update { it.copy(showResetDialog = false) }
-          showToast("Couldn't reset progress — please retry")
-        }
+      repository.resetAllProgress()
+      _uiState.update { it.copy(showResetDialog = false) }
+      showToast("Mastery progress and current streak reset")
     }
   }
 
@@ -605,7 +578,7 @@ class LexiconViewModel(
 
   companion object {
     fun factory(
-      repository: FirestoreVocabRepository,
+      repository: LocalVocabRepository,
       speechController: SpeechController,
     ): ViewModelProvider.Factory =
       object : ViewModelProvider.Factory {

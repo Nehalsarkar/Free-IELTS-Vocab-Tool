@@ -1,16 +1,12 @@
 package com.example.data
 
-import androidx.annotation.Keep
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.DocumentId
-import com.google.firebase.firestore.IgnoreExtraProperties
-import com.google.firebase.firestore.ServerTimestamp
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import java.util.UUID
 
-@Keep
-@IgnoreExtraProperties
+@Entity(tableName = "vocab_words")
 data class VocabWord(
-  @DocumentId val id: String = "",
-  val userId: String = "",
+  @PrimaryKey val id: String = UUID.randomUUID().toString(),
   val word: String = "",
   val pos: String = "n.",
   val ipa: String = "",
@@ -21,6 +17,6 @@ data class VocabWord(
   val categoryName: String = "",
   val finished: Boolean = false,
   val custom: Boolean = false,
-  @ServerTimestamp val createdAt: Timestamp? = null,
-  @ServerTimestamp val updatedAt: Timestamp? = null,
+  val createdAt: Long = System.currentTimeMillis(),
+  val updatedAt: Long = System.currentTimeMillis(),
 )
